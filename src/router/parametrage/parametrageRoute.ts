@@ -1,78 +1,19 @@
-import TheContent from "../../layout/TheContent.vue"
- import TheFonction from '../../views/parametrage/TheFonction.vue'
- import Emploi from '../../views/parametrage/Emploi.vue'
- import Role from '../../views/parametrage/Role.vue'
- import Service from '../../views/parametrage/Service.vue'
- import Grade from '../../views/parametrage/Grade.vue'
- import Localite from '../../views/parametrage/Localite.vue'
- import StructureControlle from '../../views/parametrage/StructureControlle.vue'
- import Actualite from '../../views/parametrage/Actualite.vue'
- import Imagerie from '../../views/parametrage/Imagerie.vue'
- import Caisse from '../../views/bureau/Caisse.vue'
- import ParametrageCotisation from '../../views/bureau/ParametrageCotisation.vue'
- import exerciceBudgetaire from '../../views/parametrage/exerciceBudgetaire.vue'
- import Trimestre from '../../views/parametrage/Trimestre.vue'
+import type { RouteRecordRaw } from 'vue-router'
 
-
-const parametrageRoute = [
-  {
-    path: '/exerciceBudgetaire',
-    name: 'exerciceBudgetaire',
-    component: exerciceBudgetaire,
-  },
-  { path: '/Trimestre', name: 'Trimestre', component: Trimestre },
-  { path: '/Caisse', name: 'Caisse', component: Caisse },
-  { path: '/ParametrageCotisation', name: 'ParametrageCotisation', component: ParametrageCotisation },
-  {
-    path: '/StructureControlle',
-    name: 'StructureControlle',
-    component: StructureControlle,
-  },
-  {
-    path: '/TheFonction',
-    name: 'TheFonction',
-    component: TheFonction,
-  },
-  {
-    path: '/Actualite',
-    name: 'Actualite',
-    component: Actualite,
-  },
-  {
-    path: '/Imagerie',
-    name: 'Imagerie',
-    component: Imagerie,
-  },
-  {
-    path: '/Grade',
-    name: 'Grade',
-    component: Grade,
-  },
-  {
-    path: '/Localite',
-    name: 'Localite',
-    component: Localite,
-  },
-  {
-    path: '/Service',
-    name: 'Service',
-    component: Service,
-  },
-  {
-    path: '/Role',
-    name: 'Role',
-    component: Role,
-  },
-  {
-    path: '/Emploi',
-    name: 'Emploi',
-    component: Emploi,
-  },
-  {
-    path: '/default',
-    name: 'TheContent',
-    component: TheContent,
-  },
+const parametrageRoute: RouteRecordRaw[] = [
+  { path: '/exerciceBudgetaire', name: 'exerciceBudgetaire', component: () => import('../../views/parametrage/exerciceBudgetaire.vue') },
+  { path: '/Trimestre', name: 'Trimestre', component: () => import('../../views/parametrage/Trimestre.vue') },
+  { path: '/Caisse', name: 'Caisse', component: () => import('../../views/bureau/Caisse.vue') },
+  { path: '/ParametrageCotisation', name: 'ParametrageCotisation', component: () => import('../../views/bureau/ParametrageCotisation.vue') },
+  { path: '/StructureControlle', name: 'StructureControlle', component: () => import('../../views/parametrage/StructureControlle.vue') },
+  { path: '/TheFonction', name: 'TheFonction', component: () => import('../../views/parametrage/TheFonction.vue') },
+  { path: '/Actualite', name: 'Actualite', component: () => import('../../views/parametrage/Actualite.vue') },
+  { path: '/Imagerie', name: 'Imagerie', component: () => import('../../views/parametrage/Imagerie.vue') },
+  { path: '/Grade', name: 'Grade', component: () => import('../../views/parametrage/Grade.vue') },
+  { path: '/Localite', name: 'Localite', component: () => import('../../views/parametrage/Localite.vue') },
+  { path: '/Service', name: 'Service', component: () => import('../../views/parametrage/Service.vue') },
+  { path: '/Role', name: 'Role', component: () => import('../../views/parametrage/Role.vue') },
+  { path: '/Emploi', name: 'Emploi', component: () => import('../../views/parametrage/Emploi.vue') },
 ]
 
 export default parametrageRoute

@@ -1,45 +1,26 @@
-import Login from '../../views/auth/Login.vue'
-import PageExpire from '../../views/auth/PageExpire.vue'
-import Personnel from '../../views/auth/Personnel.vue'
-import importMutualiste from '../../views/auth/importMutualiste.vue'
+import type { RouteRecordRaw } from 'vue-router'
 
-const AuthRoutes = [
-  {
-    path: '/',
-    name: 'Login',
-    // meta: { layout: "no-sidebar", requiresAuth: true },
-    component: Login,
-  },
+const AuthRoutes: RouteRecordRaw[] = [
+  { path: '/', redirect: '/Dashbord' },
   {
     path: '/connexion',
     name: 'Login',
-    // meta: { layout: "no-sidebar", requiresAuth: true },
-    component: Login,
+    component: () => import('../../views/auth/Login.vue'),
+    meta: { public: true, layout: 'blank', title: 'Connexion' },
   },
   {
     path: '/PageExpire',
     name: 'PageExpire',
-    // meta: { layout: "no-sidebar", requiresAuth: true },
-    component: PageExpire,
+    component: () => import('../../views/auth/PageExpire.vue'),
+    meta: { public: true, layout: 'blank', title: 'Abonnement expiré' },
   },
-  {
-    path: '/Personnel',
-    name: 'Personnel',
-    // meta: { layout: "no-sidebar", requiresAuth: true },
-    component: Personnel,
-  },
+  { path: '/Personnel', name: 'Personnel', component: () => import('../../views/auth/Personnel.vue') },
   {
     path: '/importMutualiste',
     name: 'importMutualiste',
-    // meta: { layout: "no-sidebar", requiresAuth: true },
-    component: importMutualiste,
+    component: () => import('../../views/auth/importMutualiste.vue'),
+    meta: { title: 'Import des mutualistes' },
   },
-  // {
-  //   path: "/logout",
-  //   name: "Logout",
-  //   component: Logout,
-  //   meta: { requiresAuth: true },
-  // },
 ]
 
 export default AuthRoutes

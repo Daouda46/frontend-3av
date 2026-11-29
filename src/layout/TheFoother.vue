@@ -1,34 +1,40 @@
 <template>
-    <div>
-        <footer>
-
-        <div class="py-6 px-6 text-center copy">
-                <span class="text-muted mb-0 fs-4">© {{ currentYear }} 3AV — Tous droits réservés.</span>
-
-        <!-- <p class="mb-0 fs-4">Design and Developed by <a href="https://adminmart.com/" target="_blank"
-            class="pe-1 text-primary text-decoration-underline">AdminMart.com</a>
-        </p> -->
-        </div>
-        </footer>
-    </div>
+  <footer class="app-footer">
+    <span>© {{ currentYear }} <strong>3AV</strong> — Amicale des Agents Vérificateurs et Assimilés</span>
+    <span class="app-footer-version">Version 2.0</span>
+  </footer>
 </template>
+
 <script setup lang="ts">
 const currentYear = new Date().getFullYear()
 </script>
+
 <style scoped>
-footer {
-  padding: 20px 0;
-  font-size: 14px;
-  margin-top: 5%;
-  transition: all 0.3s;
-  border-top: 1px solid #cddfff;
+.app-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 18px 28px;
+  font-size: 0.78rem;
+  color: var(--c-muted);
 }
-.copy {
-  background-color: #f8f9fa;
-  font-size: 14px;
-  color: #000;
-  position: relative;
-  bottom: 0;
-  width: 100%;
+.app-footer strong {
+  color: var(--c-ink-2);
+}
+.app-footer-version {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--c-border);
+  font-weight: 600;
+}
+@media (max-width: 767.98px) {
+  .app-footer {
+    padding: 14px 16px;
+    justify-content: center;
+    text-align: center;
+  }
 }
 </style>

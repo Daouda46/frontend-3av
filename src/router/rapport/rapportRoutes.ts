@@ -1,13 +1,9 @@
-import rapportCotisation from '../../views/rapport/rapportCotisation.vue'
-import rapportPrestation from '../../views/rapport/rapportPrestation.vue'
-import rapportTrimestriel from '../../views/rapport/rapportTrimestriel.vue'
+import type { RouteRecordRaw } from 'vue-router'
 
-const rapportRoute = [
-  
-  { path: '/rapportCotisation', name: 'rapportCotisation', component: rapportCotisation },
-  { path: '/rapportPrestation', name: 'rapportPrestation', component: rapportPrestation },
-  { path: '/rapportTrimestriel', name: 'rapportTrimestriel', component: rapportTrimestriel },
-  
+const rapportRoute: RouteRecordRaw[] = [
+  { path: '/rapportCotisation', name: 'rapportCotisation', component: () => import('../../views/rapport/rapportCotisation.vue') },
+  { path: '/rapportPrestation', name: 'rapportPrestation', component: () => import('../../views/rapport/rapportPrestation.vue') },
+  { path: '/rapportTrimestriel', name: 'rapportTrimestriel', component: () => import('../../views/rapport/rapportTrimestriel.vue') },
 ]
 
 export default rapportRoute

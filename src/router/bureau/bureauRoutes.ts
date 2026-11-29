@@ -1,8 +1,7 @@
-import Caisse from '../../views/bureau/Caisse.vue'
+import type { RouteRecordRaw } from 'vue-router'
 
-const bureauRoute = [
-    
-  { path: '/Caisse', name: 'Caisse', component: Caisse },
+const bureauRoute: RouteRecordRaw[] = [
+  { path: '/Caisse', name: 'Caisse', component: () => import('../../views/bureau/Caisse.vue') },
 ]
 
 export default bureauRoute

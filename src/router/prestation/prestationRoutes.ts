@@ -1,30 +1,9 @@
- 
- import TypePrestation from '../../views/prestation/TypePrestation.vue'
- import DemandePrestation from '../../views/prestation/DemandePrestation.vue'
- import SuiviPrestation from '../../views/prestation/SuiviPrestation.vue'
+import type { RouteRecordRaw } from 'vue-router'
 
-
-const prestationRoutes= [
-    
-    {
-        path: '/TypePrestation',
-        name: 'TypePrestation',
-        component: TypePrestation,
-    },
-    {
-        path: '/DemandePrestation',
-        name: 'DemandePrestation',
-        component: DemandePrestation,
-    },
- 
-    {
-        path: '/SuiviPrestation',
-        name: 'SuiviPrestation',
-        component: SuiviPrestation,
-    },
- 
-  
-    
-    ];
+const prestationRoutes: RouteRecordRaw[] = [
+  { path: '/TypePrestation', name: 'TypePrestation', component: () => import('../../views/prestation/TypePrestation.vue') },
+  { path: '/DemandePrestation', name: 'DemandePrestation', component: () => import('../../views/prestation/DemandePrestation.vue') },
+  { path: '/SuiviPrestation', name: 'SuiviPrestation', component: () => import('../../views/prestation/SuiviPrestation.vue'), meta: { title: 'Suivi des prestations' } },
+]
 
 export default prestationRoutes

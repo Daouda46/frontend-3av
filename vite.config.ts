@@ -3,26 +3,22 @@ import vue from '@vitejs/plugin-vue'
 import path from 'path'
 
 export default defineConfig({
-  plugins: [vue()],
-  // base:'./',
-   build: {
-    rollupOptions: {
-      external: [
-        '/assets/libs/**/*.js',
-        '/assets/js/**/*.js'
-      ]
-    }
-  },
+  plugins: [
+    vue({
+      template: {
+        compilerOptions: {
+          // <iconify-icon> est un Web Component chargé via CDN
+          isCustomElement: (tag) => tag === 'iconify-icon',
+        },
+      },
+    }),
+  ],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
     },
   },
-  css: {
-    preprocessorOptions: {
-      scss: {
-        additionalData: `@import "@/../assets/scss/styles.scss";`
-      }
-    }
-  }
+  build: {
+    chunkSizeWarningLimit: 1200,
+  },
 })

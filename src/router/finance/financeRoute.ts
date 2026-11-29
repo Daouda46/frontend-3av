@@ -1,26 +1,9 @@
- import Pret from '../../views/finance/Pret.vue'
- import Dashbord from '../../views/finance/Dashbord.vue'
- import Remboursement from '../../views/finance/Remboursement.vue'
+import type { RouteRecordRaw } from 'vue-router'
 
-
-const financeRoute= [
-    
-    {
-        path: '/pret',
-        name: 'Pret',
-        component: Pret,
-    },
-    {
-        path: '/Remboursement',
-        name: 'Remboursement',
-        component: Remboursement,
-    },
-    {
-        path: '/Dashbord',
-        name: 'Dashbord',
-        component: Dashbord,
-    },
-    
-    ];
+const financeRoute: RouteRecordRaw[] = [
+  { path: '/pret', name: 'Pret', component: () => import('../../views/finance/Pret.vue') },
+  { path: '/Remboursement', name: 'Remboursement', component: () => import('../../views/finance/Remboursement.vue') },
+  { path: '/Dashbord', name: 'Dashbord', component: () => import('../../views/finance/Dashbord.vue') },
+]
 
 export default financeRoute

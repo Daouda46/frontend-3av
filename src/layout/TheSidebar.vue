@@ -1,479 +1,456 @@
 <template>
-  <div>
-    <!-- Sidebar Start -->
-    <aside class="left-sidebar d-flex flex-column" style="padding-bottom:80px">
-      <!-- Brand / logo -->
-      <div class="brand-logo d-flex align-items-center justify-content-between">
-        <a href="./index.html" class="text-nowrap logo-img">
-          <!-- <img src="../../assets/images/logos/logo.svg" alt="" /> -->
-        </a>
-        <div class="close-btn d-xl-none d-block sidebartoggler cursor-pointer" id="sidebarCollapse">
-          <i class="ti ti-x fs-8"></i>
+  <aside
+    class="app-sidebar"
+    :class="{ 'is-collapsed': collapsed, 'is-open': mobileOpen }"
+    aria-label="Navigation principale"
+  >
+    <!-- Marque -->
+    <div class="sb-brand">
+      <router-link :to="{ name: 'Dashbord' }" class="sb-logo" @click="closeMobile">
+        <img src="/assets/images/logo.jpg" alt="3AV" width="40" height="40" />
+        <span class="sb-brand-text">
+          <strong>3AV</strong>
+          <small>Amicale des Agents Vérificateurs</small>
+        </span>
+      </router-link>
+      <button class="sb-close d-lg-none" type="button" aria-label="Fermer le menu" @click="closeMobile">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <!-- Recherche dans le menu -->
+    <div class="sb-search">
+      <i class="bi bi-search"></i>
+      <input
+        v-model="query"
+        type="search"
+        placeholder="Rechercher un menu…"
+        aria-label="Rechercher un menu"
+        @keydown.esc="query = ''"
+      />
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sb-nav">
+      <div v-for="section in filteredMenu" :key="section.key" class="sb-section" :class="{ 'has-active': isSectionActive(section) }">
+        <button
+          type="button"
+          class="sb-section-btn"
+          :aria-expanded="isOpen(section.key)"
+          :title="collapsed ? section.label : undefined"
+          @click="toggle(section.key)"
+        >
+          <span class="sb-icon"><iconify-icon :icon="section.icon"></iconify-icon></span>
+          <span class="sb-label">{{ section.label }}</span>
+          <i class="bi bi-chevron-down sb-chevron" :class="{ rotated: isOpen(section.key) }"></i>
+        </button>
+
+        <div class="sb-items-wrap" :class="{ open: isOpen(section.key) }">
+          <ul class="sb-items">
+            <li v-for="item in section.items" :key="item.name">
+              <router-link
+                :to="{ name: item.name }"
+                class="sb-link"
+                active-class="active"
+                :title="item.label"
+                @click="closeMobile"
+              >
+                <iconify-icon :icon="item.icon" class="sb-link-icon"></iconify-icon>
+                <span class="sb-label">{{ item.label }}</span>
+              </router-link>
+            </li>
+          </ul>
         </div>
       </div>
 
-      <!-- Sidebar scrollable content -->
-      <nav class="sidebar-nav scroll-sidebar flex-grow-1" data-simplebar="">
-        <ul id="sidebarnav">
-          
-          <!-- TABLEAU DE BORD -->
-          <li class="nav-small-cap" @click="toggleMenu('tableauBord')">
-            <iconify-icon 
-              :icon="menusOuverts.tableauBord ? 'solar:alt-arrow-down-bold-duotone' : 'solar:menu-dots-linear'" 
-              class="nav-small-cap-icon fs-4"
-            ></iconify-icon>
-            <span class="hide-menu">Tableau de bord</span>
-            <iconify-icon 
-              :icon="menusOuverts.tableauBord ? 'solar:alt-arrow-down-bold-duotone' : 'solar:alt-arrow-right-bold-duotone'"
-              class="ms-auto"
-            ></iconify-icon>
-          </li>
-          <transition name="slide-fade">
-            <ul v-if="menusOuverts.tableauBord" class="submenu">
-              <li class="sidebar-item">
-                <router-link :to="{ name: 'Dashbord' }" class="sidebar-link" active-class="active">
-                  <iconify-icon icon="solar:layers-minimalistic-bold-duotone"></iconify-icon>
-                  <span class="hide-menu">Dashbord</span>
-                </router-link>
-              </li>
-            </ul>
-          </transition>
+      <p v-if="filteredMenu.length === 0" class="sb-empty">Aucun menu ne correspond à « {{ query }} »</p>
+    </nav>
 
-          <li><span class="sidebar-divider lg"></span></li>
-
-          <!-- PARAMETRAGE -->
-          <li class="nav-small-cap" @click="toggleMenu('parametrage')">
-            <iconify-icon 
-              :icon="menusOuverts.parametrage ? 'solar:alt-arrow-down-bold-duotone' : 'solar:menu-dots-linear'" 
-              class="nav-small-cap-icon fs-4"
-            ></iconify-icon>
-            <span class="hide-menu">Paramètrage</span>
-            <iconify-icon 
-              :icon="menusOuverts.parametrage ? 'solar:alt-arrow-down-bold-duotone' : 'solar:alt-arrow-right-bold-duotone'"
-              class="ms-auto"
-            ></iconify-icon>
-          </li>
-          <transition name="slide-fade">
-            <ul v-if="menusOuverts.parametrage" class="submenu">
-              <li class="sidebar-item">
-                <router-link :to="{ name: 'exerciceBudgetaire' }" class="sidebar-link" active-class="active">
-                  <iconify-icon icon="solar:calendar-bold-duotone"></iconify-icon>
-                  <span class="hide-menu">Exercice Budgétaire</span>
-                </router-link>
-              </li>
-              <li class="sidebar-item">
-                <router-link :to="{ name: 'Trimestre' }" class="sidebar-link" active-class="active">
-                  <iconify-icon icon="solar:calendar-mark-bold-duotone"></iconify-icon>
-                  <span class="hide-menu">Trimestre</span>
-                </router-link>
-              </li>
-              <li class="sidebar-item">
-                <router-link :to="{ name: 'Actualite' }" class="sidebar-link" active-class="active">
-                  <iconify-icon icon="solar:notes-bold-duotone"></iconify-icon>
-                  <span class="hide-menu">Actualité</span>
-                </router-link>
-              </li>
-              <li class="sidebar-item">
-                <router-link :to="{ name: 'Imagerie' }" class="sidebar-link" active-class="active">
-                  <iconify-icon icon="solar:gallery-bold-duotone"></iconify-icon>
-                  <span class="hide-menu">Imagérie</span>
-                </router-link>
-              </li>
-              <li class="sidebar-item">
-                <router-link :to="{ name: 'Role' }" class="sidebar-link" active-class="active">
-                  <iconify-icon icon="solar:user-id-bold-duotone"></iconify-icon>
-                  <span class="hide-menu">Rôle</span>
-                </router-link>
-              </li>
-              <li class="sidebar-item">
-                <router-link :to="{ name: 'Service' }" class="sidebar-link" active-class="active">
-                  <iconify-icon icon="solar:users-group-rounded-bold-duotone"></iconify-icon>
-                  <span class="hide-menu">Service</span>
-                </router-link>
-              </li>
-              <li class="sidebar-item">
-                <router-link :to="{ name: 'TheFonction' }" class="sidebar-link" active-class="active">
-                  <iconify-icon icon="solar:user-speaker-bold-duotone"></iconify-icon>
-                  <span class="hide-menu">Fonction</span>
-                </router-link>
-              </li>
-              <li class="sidebar-item">
-                <router-link :to="{ name: 'Emploi' }" class="sidebar-link" active-class="active">
-                  <iconify-icon icon="solar:briefcase-bold-duotone"></iconify-icon>
-                  <span class="hide-menu">Emploi</span>
-                </router-link>
-              </li>
-              <li class="sidebar-item">
-                <router-link :to="{ name: 'Grade' }" class="sidebar-link" active-class="active">
-                  <iconify-icon icon="solar:star-bold-duotone"></iconify-icon>
-                  <span class="hide-menu">Grade</span>
-                </router-link>
-              </li>
-              <li class="sidebar-item">
-                <router-link :to="{ name: 'StructureControlle' }" class="sidebar-link" active-class="active">
-                  <iconify-icon icon="solar:structure-bold-duotone"></iconify-icon>
-                  <span class="hide-menu">Structures</span>
-                </router-link>
-              </li>
-              <li class="sidebar-item">
-                <router-link :to="{ name: 'Localite' }" class="sidebar-link" active-class="active">
-                  <iconify-icon icon="solar:structure-bold-duotone1"></iconify-icon>
-                  <span class="hide-menu">Localités</span>
-                </router-link>
-              </li>
-            </ul>
-          </transition>
-
-          <!-- MEMBRES -->
-          <li class="nav-small-cap" @click="toggleMenu('membres')">
-            <iconify-icon 
-              :icon="menusOuverts.membres ? 'solar:alt-arrow-down-bold-duotone' : 'solar:menu-dots-linear'" 
-              class="nav-small-cap-icon fs-4"
-            ></iconify-icon>
-            <span class="hide-menu">Membres</span>
-            <iconify-icon 
-              :icon="menusOuverts.membres ? 'solar:alt-arrow-down-bold-duotone' : 'solar:alt-arrow-right-bold-duotone'"
-              class="ms-auto"
-            ></iconify-icon>
-          </li>
-          <transition name="slide-fade">
-            <ul v-if="menusOuverts.membres" class="submenu">
-              <li class="sidebar-item">
-                <router-link :to="{ name: 'Accueil' }" class="sidebar-link" active-class="active">
-                  <iconify-icon icon="solar:home-smile-bold-duotone"></iconify-icon>
-                  <span class="hide-menu">Accueil</span>
-                </router-link>
-              </li>
-              <li class="sidebar-item">
-                <router-link :to="{ name: 'Personnel' }" class="sidebar-link" active-class="active">
-                  <iconify-icon icon="solar:users-group-rounded-bold-duotone"></iconify-icon>
-                  <span class="hide-menu">Membres</span>
-                </router-link>
-              </li>
-              <li class="sidebar-item">
-                <router-link :to="{ name: 'Attestation' }" class="sidebar-link" active-class="active">
-                  <iconify-icon icon="solar:bill-list-bold-duotone"></iconify-icon>
-                  <span class="hide-menu">Attestation</span>
-                </router-link>
-              </li>
-            </ul>
-          </transition>
-
-          <!-- FINANCE -->
-          <li class="nav-small-cap" @click="toggleMenu('finance')">
-            <iconify-icon 
-              :icon="menusOuverts.finance ? 'solar:alt-arrow-down-bold-duotone' : 'solar:menu-dots-linear'" 
-              class="nav-small-cap-icon fs-4"
-            ></iconify-icon>
-            <span class="hide-menu">Finance</span>
-            <iconify-icon 
-              :icon="menusOuverts.finance ? 'solar:alt-arrow-down-bold-duotone' : 'solar:alt-arrow-right-bold-duotone'"
-              class="ms-auto"
-            ></iconify-icon>
-          </li>
-          <transition name="slide-fade">
-            <ul v-if="menusOuverts.finance" class="submenu">
-              <li class="sidebar-item">
-                <router-link :to="{ name: 'Pret' }" class="sidebar-link" active-class="active">
-                  <iconify-icon icon="solar:hand-money-bold-duotone"></iconify-icon>
-                  <span class="hide-menu">Validation de prêt</span>
-                </router-link>
-              </li>
-              <li class="sidebar-item">
-                <router-link :to="{ name: 'Remboursement' }" class="sidebar-link" active-class="active">
-                  <iconify-icon icon="solar:card-recive-bold-duotone"></iconify-icon>
-                  <span class="hide-menu">Remboursement prêt</span>
-                </router-link>
-              </li>
-            </ul>
-          </transition>
-
-          <!-- PRESTATION DE SERVICE -->
-          <li class="nav-small-cap" @click="toggleMenu('prestation')">
-            <iconify-icon 
-              :icon="menusOuverts.prestation ? 'solar:alt-arrow-down-bold-duotone' : 'solar:menu-dots-linear'" 
-              class="nav-small-cap-icon fs-4"
-            ></iconify-icon>
-            <span class="hide-menu">Prestation de service</span>
-            <iconify-icon 
-              :icon="menusOuverts.prestation ? 'solar:alt-arrow-down-bold-duotone' : 'solar:alt-arrow-right-bold-duotone'"
-              class="ms-auto"
-            ></iconify-icon>
-          </li>
-          <transition name="slide-fade">
-            <ul v-if="menusOuverts.prestation" class="submenu">
-              <li class="sidebar-item">
-                <router-link :to="{ name: 'TypePrestation' }" class="sidebar-link" active-class="active">
-                  <iconify-icon icon="solar:document-bold-duotone"></iconify-icon>
-                  <span class="hide-menu">Type prestation</span>
-                </router-link>
-              </li>
-              <li class="sidebar-item">
-                <router-link :to="{ name: 'DemandePrestation' }" class="sidebar-link" active-class="active">
-                  <iconify-icon icon="solar:checklist-bold-duotone"></iconify-icon>
-                  <span class="hide-menu">Valider prestation</span>
-                </router-link>
-              </li>
-            </ul>
-          </transition>
-
-          <!-- FONCTIONNEMENT -->
-          <li class="nav-small-cap" @click="toggleMenu('fonctionnement')">
-            <iconify-icon 
-              :icon="menusOuverts.fonctionnement ? 'solar:alt-arrow-down-bold-duotone' : 'solar:menu-dots-linear'" 
-              class="nav-small-cap-icon fs-4"
-            ></iconify-icon>
-            <span class="hide-menu">Fonctionnement</span>
-            <iconify-icon 
-              :icon="menusOuverts.fonctionnement ? 'solar:alt-arrow-down-bold-duotone' : 'solar:alt-arrow-right-bold-duotone'"
-              class="ms-auto"
-            ></iconify-icon>
-          </li>
-          <transition name="slide-fade">
-            <ul v-if="menusOuverts.fonctionnement" class="submenu">
-              <li class="sidebar-item">
-                <router-link :to="{ name: 'Caisse' }" class="sidebar-link" active-class="active">
-                  <iconify-icon icon="solar:wallet-bold-duotone"></iconify-icon>
-                  <span class="hide-menu">Caisse du bureau</span>
-                </router-link>
-              </li>
-              <li class="sidebar-item">
-                <router-link :to="{ name: 'ParametrageCotisation' }" class="sidebar-link" active-class="active">
-                  <iconify-icon icon="solar:chart-bold-duotone"></iconify-icon>
-                  <span class="hide-menu">Cotisation trimestrielle</span>
-                </router-link>
-              </li>
-            </ul>
-          </transition>
-
-          <!-- LISTES DES ETATS -->
-          <li class="nav-small-cap" @click="toggleMenu('etats')">
-            <iconify-icon 
-              :icon="menusOuverts.etats ? 'solar:alt-arrow-down-bold-duotone' : 'solar:menu-dots-linear'" 
-              class="nav-small-cap-icon fs-4"
-            ></iconify-icon>
-            <span class="hide-menu">Listes des etats</span>
-            <iconify-icon 
-              :icon="menusOuverts.etats ? 'solar:alt-arrow-down-bold-duotone' : 'solar:alt-arrow-right-bold-duotone'"
-              class="ms-auto"
-            ></iconify-icon>
-          </li>
-          <transition name="slide-fade">
-            <ul v-if="menusOuverts.etats" class="submenu">
-              <li class="sidebar-item">
-                <router-link :to="{ name: 'rapportPrestation' }" class="sidebar-link" active-class="active">
-                  <iconify-icon icon="solar:file-text-bold-duotone"></iconify-icon>
-                  <span class="hide-menu">Etats des assistances</span>
-                </router-link>
-              </li>
-              <li class="sidebar-item">
-                <router-link :to="{ name: 'rapportTrimestriel' }" class="sidebar-link" active-class="active">
-                  <iconify-icon icon="solar:chart-square-bold-duotone"></iconify-icon>
-                  <span class="hide-menu">Rapport trimestriel</span>
-                </router-link>
-              </li>
-              <li class="sidebar-item">
-                <router-link :to="{ name: 'rapportCotisation' }" class="sidebar-link" active-class="active">
-                  <iconify-icon icon="solar:chart-2-bold-duotone"></iconify-icon>
-                  <span class="hide-menu">Rapport détaillé</span>
-                </router-link>
-              </li>
-            </ul>
-          </transition>
-
-        </ul>
-      </nav>
-    </aside>
-    <!-- Sidebar End -->
-  </div>
+    <!-- Pied de sidebar -->
+    <div class="sb-footer">
+      <button class="sb-collapse d-none d-lg-flex" type="button" @click="collapsed = !collapsed">
+        <i class="bi" :class="collapsed ? 'bi-layout-sidebar-inset' : 'bi-layout-sidebar-inset-reverse'"></i>
+        <span class="sb-label">Réduire le menu</span>
+      </button>
+    </div>
+  </aside>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { menu, findMenuEntry, type MenuSection } from './menu'
+import { useLayout } from './useLayout'
 
-// État pour gérer l'ouverture/fermeture de tous les menus
-const menusOuverts = ref({
-  tableauBord: false,
-  parametrage: false,
-  membres: false,
-  finance: false,
-  prestation: false,
-  fonctionnement: false,
-  etats: false
+const route = useRoute()
+const { collapsed, mobileOpen, closeMobile } = useLayout()
+
+const query = ref('')
+const openSections = ref<Set<string>>(new Set())
+
+const normalize = (s: string) =>
+  s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+
+const filteredMenu = computed<MenuSection[]>(() => {
+  const q = normalize(query.value.trim())
+  if (!q) return menu
+  return menu
+    .map((s) => ({
+      ...s,
+      items: normalize(s.label).includes(q) ? s.items : s.items.filter((i) => normalize(i.label).includes(q)),
+    }))
+    .filter((s) => s.items.length > 0)
 })
 
-// Fonction pour toggle un menu spécifique
-const toggleMenu = (menu: keyof typeof menusOuverts.value) => {
-  menusOuverts.value[menu] = !menusOuverts.value[menu]
+const isOpen = (key: string) => !!query.value.trim() || openSections.value.has(key)
+
+const toggle = (key: string) => {
+  if (collapsed.value) {
+    collapsed.value = false
+    openSections.value.add(key)
+    return
+  }
+  const next = new Set(openSections.value)
+  next.has(key) ? next.delete(key) : next.add(key)
+  openSections.value = next
 }
+
+const isSectionActive = (section: MenuSection) => section.items.some((i) => i.name === route.name)
+
+// Ouvre automatiquement la section de la page courante
+watch(
+  () => route.name,
+  (name) => {
+    const entry = findMenuEntry(name)
+    if (entry) openSections.value = new Set([...openSections.value, entry.section.key])
+  },
+  { immediate: true },
+)
 </script>
 
 <style scoped>
-.left-sidebar {
-  background: linear-gradient(135deg, #f5f9ff 0%, #e6f0ff 100%);
-  box-shadow: 4px 0 15px rgba(58, 123, 213, 0.1);
-  height: 100vh;
-  position: sticky;
-  top: 0;
-  border-right: 1px solid rgba(58, 123, 213, 0.15);
-  width: 290px;
+.app-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 1040;
+  width: var(--sb-width);
   display: flex;
   flex-direction: column;
-}
-
-.brand-logo {
-  padding: 20px 25px;
-  background: rgba(255, 255, 255, 0.7);
-  border-bottom: 1px solid rgba(58, 123, 213, 0.1);
-}
-
-.scroll-sidebar {
-  overflow-y: auto;
-  flex-grow: 1;
-}
-
-/* Style scrollbar */
-.scroll-sidebar::-webkit-scrollbar {
-  width: 5px;
-}
-.scroll-sidebar::-webkit-scrollbar-track {
-  background: rgba(58, 123, 213, 0.05);
-}
-.scroll-sidebar::-webkit-scrollbar-thumb {
-  background: rgba(58, 123, 213, 0.2);
-  border-radius: 10px;
-}
-.scroll-sidebar::-webkit-scrollbar-thumb:hover {
-  background: rgba(58, 123, 213, 0.4);
-}
-
-/* Style pour les menus parents */
-.nav-small-cap {
-  color: #3a7bd5;
-  font-weight: 600;
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  padding: 12px 16px;
-  margin-top: 5px;
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-  border-radius: 8px;
-}
-
-.nav-small-cap:hover {
-  background: rgba(58, 123, 213, 0.1);
-}
-
-.nav-small-cap-icon {
-  margin-right: 15px;
-  color: #3a7bd5;
-  font-size: 1.2rem;
-}
-
-.ms-auto {
-  margin-left: auto;
-  font-size: 1rem;
-  transition: transform 0.3s ease;
-}
-
-/* Style pour les sous-menus */
-.submenu {
-  list-style: none;
-  padding-left: 0px;
-  margin: 5px 0 10px 0;
-}
-
-.submenu .sidebar-item {
-  margin: 2px 0;
-  border-radius: 8px;
-}
-
-.submenu .sidebar-link {
-  padding: 8px 15px;
-  font-size: 0.9rem;
-  display: flex;
-  align-items: center;
-  color: #4a5568;
-  text-decoration: none;
-  transition: all 0.3s ease;
-  border-radius: 8px;
-}
-
-.submenu .sidebar-link iconify-icon {
-  font-size: 1rem;
-  margin-right: 10px;
-  color: #3a7bd5;
-}
-
-.submenu .sidebar-link:hover {
-  color: #3a7bd5;
-  background: rgba(58, 123, 213, 0.1);
-  transform: translateX(3px);
-}
-
-/* Style pour l'item actif */
-.active1 {
-  background: linear-gradient(90deg, rgba(58, 123, 213, 0.15) 0%, rgba(58, 123, 213, 0.05) 100%);
-  color: #3a7bd5 !important;
-  font-weight: 500;
-  position: relative;
-}
-
-.active:before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 20%;
-  height: 60%;
-  width: 4px;
-  background: #3a7bd5;
-  border-radius: 0 4px 4px 0;
-}
-
-.sidebar-divider.lg {
-  height: 1px;
-  background: rgba(58, 123, 213, 0.1);
-  margin: 15px 0;
-}
-
-.close-btn {
-  color: #3a7bd5;
-  transition: all 0.5s ease;
-  cursor: pointer;
-}
-
-.close-btn:hover {
-  transform: rotate(90deg);
-}
-
-/* Animation pour le dropdown */
-.slide-fade-enter-active,
-.slide-fade-leave-active {
-  transition: all 0.3s ease;
-  max-height: 500px;
+  background:
+    radial-gradient(120% 60% at 0% 0%, rgba(47, 111, 237, 0.22) 0%, transparent 60%),
+    linear-gradient(180deg, var(--sb-bg) 0%, var(--sb-bg-2) 100%);
+  color: var(--sb-text);
+  transition: width 0.28s var(--ease), transform 0.28s var(--ease);
   overflow: hidden;
 }
 
-.slide-fade-enter,
-.slide-fade-leave-to {
-  opacity: 0;
-  max-height: 0;
-  transform: translateY(-10px);
+/* Marque */
+.sb-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 18px 14px;
+  min-height: var(--topbar-h);
+}
+.sb-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #fff;
+  min-width: 0;
+}
+.sb-logo img {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.12), 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+.sb-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  min-width: 0;
+}
+.sb-brand-text strong {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.sb-brand-text small {
+  font-size: 0.7rem;
+  color: var(--sb-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sb-close {
+  border: 0;
+  background: var(--sb-hover);
+  color: #fff;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
 }
 
-/* Hover effects */
-.sidebar-item:hover iconify-icon {
-  transform: scale(1.1);
+/* Recherche */
+.sb-search {
+  position: relative;
+  margin: 4px 16px 10px;
+}
+.sb-search i {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.8rem;
+  color: var(--sb-text);
+  pointer-events: none;
+}
+.sb-search input {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px 0 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font-size: 0.82rem;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+.sb-search input::placeholder {
+  color: #7d89a6;
+}
+.sb-search input:focus {
+  border-color: rgba(47, 111, 237, 0.7);
+  background: rgba(255, 255, 255, 0.08);
 }
 
-iconify-icon {
-  transition: transform 0.3s ease;
+/* Navigation */
+.sb-nav {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px 12px 12px;
+  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+}
+.sb-nav::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+}
+.sb-section + .sb-section {
+  margin-top: 2px;
+}
+.sb-section-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--sb-text);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: left;
+  transition: background 0.18s, color 0.18s;
+}
+.sb-section-btn:hover {
+  background: var(--sb-hover);
+  color: #fff;
+}
+.sb-section.has-active > .sb-section-btn {
+  color: #fff;
+}
+.sb-icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 1.15rem;
+  transition: background 0.18s, color 0.18s;
+}
+.sb-section.has-active .sb-icon {
+  background: var(--c-primary);
+  color: #fff;
+  box-shadow: 0 6px 14px -4px rgba(47, 111, 237, 0.8);
+}
+.sb-label {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 0.2s;
+}
+.sb-chevron {
+  font-size: 0.7rem;
+  transition: transform 0.25s var(--ease);
+  opacity: 0.6;
+}
+.sb-chevron.rotated {
+  transform: rotate(180deg);
 }
 
-.hide-menu {
-  transition: all 0.3s ease;
+/* Sous-menu animé (grid trick) */
+.sb-items-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.28s var(--ease);
+}
+.sb-items-wrap.open {
+  grid-template-rows: 1fr;
+}
+.sb-items {
+  overflow: hidden;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 26px;
+  position: relative;
+}
+.sb-items::before {
+  content: '';
+  position: absolute;
+  left: 25px;
+  top: 4px;
+  bottom: 8px;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.sb-items li:first-child {
+  margin-top: 4px;
+}
+.sb-items li:last-child {
+  margin-bottom: 6px;
+}
+.sb-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px 7px 14px;
+  margin: 1px 0;
+  border-radius: 9px;
+  color: var(--sb-text);
+  font-size: 0.83rem;
+  font-weight: 500;
+  position: relative;
+  transition: background 0.18s, color 0.18s, padding 0.18s;
+}
+.sb-link-icon {
+  font-size: 1rem;
+  opacity: 0.75;
+  flex-shrink: 0;
+}
+.sb-link:hover {
+  color: #fff;
+  background: var(--sb-hover);
+}
+.sb-link.active {
+  color: #fff;
+  background: var(--sb-active);
+  font-weight: 600;
+}
+.sb-link.active::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--c-primary);
+  box-shadow: 0 0 10px rgba(47, 111, 237, 0.9);
+}
+.sb-link.active .sb-link-icon {
+  opacity: 1;
+  color: #7fa8ff;
+}
+.sb-empty {
+  padding: 16px 10px;
+  font-size: 0.8rem;
+  color: #7d89a6;
+  text-align: center;
+}
+
+/* Pied */
+.sb-footer {
+  padding: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.sb-collapse {
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--sb-text);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.sb-collapse i {
+  width: 32px;
+  font-size: 1.05rem;
+  text-align: center;
+}
+.sb-collapse:hover {
+  background: var(--sb-hover);
+  color: #fff;
+}
+
+/* Mode réduit (desktop) */
+@media (min-width: 992px) {
+  .app-sidebar.is-collapsed {
+    width: var(--sb-width-collapsed);
+  }
+  .is-collapsed .sb-brand {
+    padding-inline: 20px;
+  }
+  .is-collapsed .sb-brand-text,
+  .is-collapsed .sb-label,
+  .is-collapsed .sb-chevron,
+  .is-collapsed .sb-search {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .is-collapsed .sb-search {
+    height: 0;
+    margin-block: 0;
+  }
+  .is-collapsed .sb-items-wrap {
+    grid-template-rows: 0fr;
+  }
+  .is-collapsed .sb-section-btn {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .is-collapsed .sb-section-btn .sb-label,
+  .is-collapsed .sb-section-btn .sb-chevron {
+    display: none;
+  }
+  .is-collapsed .sb-collapse {
+    justify-content: center;
+  }
+  .is-collapsed .sb-collapse .sb-label {
+    display: none;
+  }
+}
+
+/* Mobile : tiroir */
+@media (max-width: 991.98px) {
+  .app-sidebar {
+    transform: translateX(-100%);
+    box-shadow: none;
+  }
+  .app-sidebar.is-open {
+    transform: translateX(0);
+    box-shadow: 20px 0 60px rgba(0, 0, 0, 0.35);
+  }
 }
 </style>

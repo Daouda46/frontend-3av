@@ -1,35 +1,41 @@
-// src/config/useAuth.ts
+// Gestion de l'expiration de session (réponse 401 de l'API)
 import apiClient from './axios'
 import Swal from 'sweetalert2'
 import type { Router } from 'vue-router'
 
+let installed = false
+let handling = false
+
 export function useAuth(router: Router) {
-  const logout = () => {
+  if (installed) return
+  installed = true
+
+  const expireSession = () => {
     localStorage.removeItem('accessToken')
+    localStorage.removeItem('authToken')
     localStorage.removeItem('user')
 
-  // .then(() => {
-  //     router.replace('/connexion')
-  //   })
+    // Déjà sur la page de connexion (ex : identifiants invalides) : rien à faire
+    if (handling || router.currentRoute.value.meta.public) return
+    handling = true
+
     Swal.fire({
-      icon: 'warning',  
+      icon: 'warning',
       title: 'Session expirée',
-    //  text: 'Vous allez être redirigé vers la page de connexion.',
-      timer: 1000,
-      showConfirmButton: false
+      text: 'Veuillez vous reconnecter.',
+      timer: 1500,
+      showConfirmButton: false,
     }).then(() => {
-      router.replace('/connexion')
+      handling = false
+      router.replace({ path: '/connexion', query: { redirect: router.currentRoute.value.fullPath } })
     })
   }
 
   apiClient.interceptors.response.use(
-    response => response,
-    error => {
-      console.log('Erreur interceptée:', error.response?.status)
-      if (error.response && error.response.status === 401) {
-        logout()
-      }
+    (response) => response,
+    (error) => {
+      if (error.response?.status === 401) expireSession()
       return Promise.reject(error)
-    }
+    },
   )
 }
