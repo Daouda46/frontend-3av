@@ -17,12 +17,24 @@
       <div class="hero-body">
         <span class="hero-kicker"><i class="bi bi-shield-check"></i> Espace sécurisé</span>
         <h2>L’Amicale des Agents Vérificateurs <em>et Assimilés</em></h2>
-        <p>Prêts, prestations, cotisations et attestations : gérez toute la vie de la mutuelle depuis un seul espace.</p>
+        <p>
+          Prêts, prestations, cotisations et attestations : gérez toute la vie de la mutuelle depuis
+          un seul espace.
+        </p>
 
         <ul class="hero-features">
-          <li><span><iconify-icon icon="solar:hand-money-bold-duotone"></iconify-icon></span>Suivi des prêts en temps réel</li>
-          <li><span><iconify-icon icon="solar:hand-heart-bold-duotone"></iconify-icon></span>Demandes de prestation simplifiées</li>
-          <li><span><iconify-icon icon="solar:diploma-bold-duotone"></iconify-icon></span>Attestations générées en un clic</li>
+          <li>
+            <span><iconify-icon icon="solar:hand-money-bold-duotone"></iconify-icon></span>Suivi des
+            prêts en temps réel
+          </li>
+          <li>
+            <span><iconify-icon icon="solar:hand-heart-bold-duotone"></iconify-icon></span>Demandes
+            de prestation simplifiées
+          </li>
+          <li>
+            <span><iconify-icon icon="solar:diploma-bold-duotone"></iconify-icon></span>Attestations
+            générées en un clic
+          </li>
         </ul>
       </div>
 
@@ -32,9 +44,15 @@
     <!-- Formulaire -->
     <section class="login-panel">
       <div class="login-card">
-        <img src="/assets/images/logo.jpg" alt="3AV" class="card-logo d-lg-none" width="64" height="64" />
+        <img
+          src="/assets/images/logo.jpg"
+          alt="3AV"
+          class="card-logo d-lg-none"
+          width="64"
+          height="64"
+        />
 
-        <!-- <h1>Bon retour 👋</h1> -->
+        <h1>Bon retour 👋</h1>
         <p class="subtitle">Connectez-vous avec votre matricule pour accéder à votre espace.</p>
 
         <form novalidate @submit.prevent="login">
@@ -52,7 +70,9 @@
                 @blur="$v.matricule.$touch()"
               />
             </div>
-            <span v-if="$v.matricule.$error" class="error"><i class="bi bi-exclamation-circle"></i> Le matricule est requis</span>
+            <span v-if="$v.matricule.$error" class="error"
+              ><i class="bi bi-exclamation-circle"></i> Le matricule est requis</span
+            >
           </div>
 
           <div class="field" :class="{ invalid: $v.password.$error }">
@@ -77,8 +97,12 @@
                 <i :class="showPassword ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
               </button>
             </div>
-            <span v-if="$v.password.$error" class="error"><i class="bi bi-exclamation-circle"></i> Le mot de passe est requis</span>
-            <span v-else-if="capsLock" class="hint"><i class="bi bi-capslock-fill"></i> Verrouillage majuscules activé</span>
+            <span v-if="$v.password.$error" class="error"
+              ><i class="bi bi-exclamation-circle"></i> Le mot de passe est requis</span
+            >
+            <span v-else-if="capsLock" class="hint"
+              ><i class="bi bi-capslock-fill"></i> Verrouillage majuscules activé</span
+            >
           </div>
 
           <button type="submit" class="submit" :disabled="isLoading">
@@ -87,7 +111,10 @@
           </button>
         </form>
 
-        <p class="help"><i class="bi bi-info-circle"></i> Un souci de connexion ? Contactez le bureau de l’amicale.</p>
+        <p class="help">
+          <i class="bi bi-info-circle"></i> Un souci de connexion ? Contactez le bureau de
+          l’amicale.
+        </p>
       </div>
       <span class="version">Version 2.0</span>
     </section>
@@ -211,7 +238,9 @@ const login = async () => {
   height: 52px;
   border-radius: 14px;
   object-fit: cover;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12), 0 12px 28px rgba(0, 0, 0, 0.4);
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.12),
+    0 12px 28px rgba(0, 0, 0, 0.4);
 }
 .hero-body {
   max-width: 520px;
@@ -286,9 +315,7 @@ const login = async () => {
   display: grid;
   place-items: center;
   padding: 40px 24px;
-  background:
-    radial-gradient(60% 50% at 100% 0%, var(--c-primary-50) 0%, transparent 70%),
-    #fff;
+  background: radial-gradient(60% 50% at 100% 0%, var(--c-primary-50) 0%, transparent 70%), #fff;
 }
 .login-card {
   width: 100%;
@@ -352,7 +379,9 @@ const login = async () => {
   color: var(--c-ink);
   box-shadow: var(--shadow-xs);
   outline: none;
-  transition: border-color 0.18s, box-shadow 0.18s;
+  transition:
+    border-color 0.18s,
+    box-shadow 0.18s;
 }
 .control input::placeholder {
   color: var(--c-subtle);
@@ -415,7 +444,10 @@ const login = async () => {
   display: grid;
   place-items: center;
   box-shadow: 0 10px 24px -8px rgba(47, 111, 237, 0.65);
-  transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease), filter 0.18s;
+  transition:
+    transform 0.18s var(--ease),
+    box-shadow 0.18s var(--ease),
+    filter 0.18s;
 }
 .submit span {
   display: inline-flex;
