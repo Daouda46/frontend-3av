@@ -34,7 +34,7 @@
       <div class="login-card">
         <img src="/assets/images/logo.jpg" alt="3AV" class="card-logo d-lg-none" width="64" height="64" />
 
-        <h1>Bon retour 👋</h1>
+        <!-- <h1>Bon retour 👋</h1> -->
         <p class="subtitle">Connectez-vous avec votre matricule pour accéder à votre espace.</p>
 
         <form novalidate @submit.prevent="login">
