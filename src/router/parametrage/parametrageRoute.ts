@@ -4,6 +4,7 @@ import TheContent from "../../layout/TheContent.vue"
  import Role from '../../views/parametrage/Role.vue'
  import Service from '../../views/parametrage/Service.vue'
  import Grade from '../../views/parametrage/Grade.vue'
+ import Localite from '../../views/parametrage/Localite.vue'
  import StructureControlle from '../../views/parametrage/StructureControlle.vue'
  import Actualite from '../../views/parametrage/Actualite.vue'
  import Imagerie from '../../views/parametrage/Imagerie.vue'
@@ -46,6 +47,11 @@ const parametrageRoute = [
     path: '/Grade',
     name: 'Grade',
     component: Grade,
+  },
+  {
+    path: '/Localite',
+    name: 'Localite',
+    component: Localite,
   },
   {
     path: '/Service',

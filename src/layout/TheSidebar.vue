@@ -115,6 +115,12 @@
                   <span class="hide-menu">Structures</span>
                 </router-link>
               </li>
+              <li class="sidebar-item">
+                <router-link :to="{ name: 'Localite' }" class="sidebar-link" active-class="active">
+                  <iconify-icon icon="solar:structure-bold-duotone1"></iconify-icon>
+                  <span class="hide-menu">Localités</span>
+                </router-link>
+              </li>
             </ul>
           </transition>
 
