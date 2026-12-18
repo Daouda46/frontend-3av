@@ -17,6 +17,7 @@ import { authHeader } from "@/config/authHeader";
    service_id?: number
    role_id?: number
    grade_id?: number
+   localite_id?: number
    emploi_id?: number
  }
 

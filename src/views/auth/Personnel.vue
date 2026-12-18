@@ -325,6 +325,15 @@
                   </option>
                 </select>
               </div>
+              <div class="col-md-4">
+                <label class="form-label">Localité</label>
+                <select class="form-select" v-model="form.localite_id">
+                  <option :value="0">Sélectionnez une localité</option>
+                  <option v-for="item in localiteStore.getterLocalite" :key="item.id" :value="item.id">
+                    {{ item.libelle }}
+                  </option>
+                </select>
+              </div>
 
               <!-- Photo -->
               <div class="col-12 mt-3">
@@ -516,6 +525,15 @@
                   </option>
                 </select>
               </div>
+              <div class="col-md-4">
+                <label class="form-label">Localité</label>
+                <select class="form-select" v-model="formEdit.localite_id">
+                  <option :value="0">Sélectionnez une localité</option>
+                  <option v-for="item in localiteStore.getterLocalite" :key="item.id" :value="item.id">
+                    {{ item.libelle }}
+                  </option>
+                </select>
+              </div>
             </form>
           </div>
           <div class="modal-footer">
@@ -545,6 +563,7 @@ import { useRole } from '../../stores/parametrage/role'
 import { useGrade } from '../../stores/parametrage/grade'
 import { useEmploi } from '../../stores/parametrage/emploi'
 import { useService } from '../../stores/parametrage/service'
+import { useLocalite } from '../../stores/parametrage/localite'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue3-toastify'
 import { ModelListSelect } from "vue-search-select"
@@ -556,6 +575,7 @@ const fonctionStore = useFonction()
 const gradeStore = useGrade()
 const emploiStore = useEmploi()
 const serviceStore = useService()
+const localiteStore = useLocalite()
 
 const modalRef = ref<HTMLDivElement | null>(null)
 const modalRefEdit = ref<HTMLDivElement | null>(null)
@@ -575,6 +595,7 @@ const form = reactive({
   role_id: 0,
   service_id: 0,
   grade_id: 0,
+  localite_id: 0,
   section: '',
   matricule: '',
   nom: '',
@@ -590,6 +611,7 @@ const formEdit = reactive({
   emploi_id: 0,
   role_id: 0,
   grade_id: 0,
+  localite_id: 0,
   nom: '',
   section: '',
   matricule: '',
@@ -702,7 +724,7 @@ const showModal = () => {
   if (modalRef.value) {
     Object.assign(form, {
       nom: '', prenom: '', matricule: '', telephone: '', email: '', section: '',
-      role_id: 0, service_id: 0, fonction_id: 0, emploi_id: 0, grade_id: 0
+      role_id: 0, service_id: 0, fonction_id: 0, emploi_id: 0, grade_id: 0, localite_id: 0
     })
     previewfichier.value = null
     $v.value.$reset()
@@ -816,6 +838,7 @@ const showEditModal = (id: number) => {
       fonction_id: data.fonction_id || 0,
       emploi_id: data.emploi_id || 0,
       grade_id: data.grade_id || 0,
+      localite_id: data.localite_id || 0,
       role_id: data.role_id || 0,
       service_id: data.service_id || 0,
       telephone: data.telephone || '',
@@ -877,6 +900,7 @@ onMounted(async () => {
       gradeStore.getGrade(),
       emploiStore.getEmploi(),
       serviceStore.getService(),
+      localiteStore.getLocalite(),
       personnelStore.getPersonnel()
     ])
   } catch (error) {

@@ -8,6 +8,7 @@ import { authHeader } from "@/config/authHeader";
 interface Service {
   id?: number;
   localite?: number;
+  structure_controllers_id?: number;
   code: string;
   libelle: string;
   couleur: string;

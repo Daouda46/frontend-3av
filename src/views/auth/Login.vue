@@ -52,7 +52,7 @@
           height="64"
         />
 
-        <h1>Bon retour 👋</h1>
+        <h1>Connexion</h1>
         <p class="subtitle">Connectez-vous avec votre matricule pour accéder à votre espace.</p>
 
         <form novalidate @submit.prevent="login">

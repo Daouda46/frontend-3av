@@ -171,13 +171,13 @@
               </div>
 
               <div class="row">
-                <!-- Localité -->
+                <!-- Position -->
                 <div class="col-md-6 mb-3">
                   <label class="form-label">
-                    <i class="bi bi-geo-alt me-2"></i>Localité
+                    <i class="bi bi-geo-alt me-2"></i>Position
                   </label>
                   <select class="form-select" v-model="form.localite">
-                    <option value="">Sélectionnez une localité</option>
+                    <option value="">Sélectionnez une Position</option>
                     <option v-for="(item, index) in categories" :key="index" :value="item.id">
                       {{ item.libelle }}
                     </option>
@@ -317,13 +317,13 @@
               </div>
 
               <div class="row">
-                <!-- Localité -->
+                <!-- Position -->
                 <div class="col-md-6 mb-3">
                   <label class="form-label">
-                    <i class="bi bi-geo-alt me-2"></i>Localité
+                    <i class="bi bi-geo-alt me-2"></i>Position
                   </label>
                   <select class="form-select" v-model="formEdit.localite">
-                    <option value="">Sélectionnez une localité</option>
+                    <option value="">Sélectionnez une Position</option>
                     <option v-for="(item, index) in categories" :key="index" :value="item.id">
                       {{ item.libelle }}
                     </option>
