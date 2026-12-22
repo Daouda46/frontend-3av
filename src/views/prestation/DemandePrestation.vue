@@ -37,10 +37,10 @@
       </div>
       <div class="col-md-7">
         <div class="d-flex justify-content-end gap-2">
-          <button type="button" class="btn btn-primary btn-add" @click="showModal">
+          <router-link :to="{ name: 'PrestationDemande' }" class="btn btn-primary btn-add">
             <i class="bi bi-plus-lg me-2"></i>
             Nouvelle demande
-          </button>
+          </router-link>
         </div>
       </div>
     </div>
@@ -239,96 +239,6 @@
       </div>
     </div>
 
-    <!-- Modal d'ajout amélioré -->
-    <div
-      class="modal fade"
-      id="addModal"
-      tabindex="-1"
-      data-bs-backdrop="static"
-      data-keyboard="false"
-      ref="modalRef"
-    >
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-          <div class="modal-header">
-            <div class="modal-header-content">
-              <div class="modal-icon">
-                <i class="bi bi-file-plus"></i>
-              </div>
-              <div>
-                <h5 class="modal-title">Nouvelle demande</h5>
-                <p class="modal-subtitle">Ajoutez une nouvelle demande de prestation</p>
-              </div>
-            </div>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-          <div class="modal-body">
-            <form class="needs-validation">
-              <!-- Type de prestation -->
-              <div class="form-group mb-4">
-                <label class="form-label">
-                  <i class="bi bi-grid-3x3-gap-fill me-2"></i>Type de prestation <span class="text-danger">*</span>
-                </label>
-                <select 
-                  class="form-select" 
-                  :class="{ 'is-invalid': $v.type_prestation_id.$error }" 
-                  v-model="form.type_prestation_id"
-                >
-                  <option value="">Sélectionnez un type</option>
-                  <option 
-                    v-for="item in typePrestationStore.getterTypePrestation" 
-                    :key="item.id" 
-                    :value="item.id"
-                  >
-                    {{ item.libelle }} - {{ formatageMontant(item.montant) }} FCFA
-                  </option>
-                </select>
-                <div class="invalid-feedback" v-if="$v.type_prestation_id.$error">
-                  Ce champ est requis
-                </div>
-              </div>
-
-              <!-- Fichier -->
-              <div class="form-group mb-3">
-                <label class="form-label">
-                  <i class="bi bi-file-earmark me-2"></i>Document justificatif
-                </label>
-                <div class="upload-area" @dragover.prevent @drop.prevent="handleDrop">
-                  <input
-                    type="file"
-                    ref="fileInput"
-                    class="file-input"
-                    accept="image/png, image/jpeg, image/jpg, application/pdf"
-                    @change="onFileChange"
-                  />
-                  <div class="upload-placeholder" v-if="!previewfichier">
-                    <i class="bi bi-cloud-arrow-up"></i>
-                    <p>Glissez-déposez ou <span>cliquez</span> pour ajouter un fichier</p>
-                    <small>Formats: PDF, PNG, JPG (max 5 Mo)</small>
-                  </div>
-                  <div class="upload-preview" v-else>
-                    <i class="bi bi-file-check"></i>
-                    <span>{{ form.fichier instanceof File ? form.fichier.name : 'Fichier sélectionné' }}</span>
-                    <button type="button" class="remove-image" @click="removeImage">
-                      <i class="bi bi-x-lg"></i>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </form>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
-              <i class="bi bi-x-lg me-2"></i>Annuler
-            </button>
-            <button type="button" class="btn btn-primary" @click="AjouterFonctionLocal">
-              <i class="bi bi-check-lg me-2"></i>Enregistrer
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- Modal de décision amélioré -->
     <div
       class="modal fade"
@@ -432,25 +342,19 @@
 
 <script setup lang="ts">
 import { Modal } from 'bootstrap'
-import useVuelidate from '@vuelidate/core'
-import { required } from '@vuelidate/validators'
 import { ref, reactive, onMounted, computed, watch } from 'vue'
 import { useDemandePrestation } from '../../stores/prestation/demandePrestation'
 import Swal from 'sweetalert2'
 import Loader from '../../components/Loader.vue'
 import { formatageMontant } from '../../config/utils'
 import { toast } from 'vue3-toastify'
-import { useTypePrestation } from '../../stores/prestation/typePrestation'
 
 const demandePrestationStore = useDemandePrestation()
-const typePrestationStore = useTypePrestation()
 const searchTerm = ref('')
 const activeTab = ref(1)
 
 const file_url = import.meta.env.VITE_FILE_URL
 
-const previewfichier = ref<string | null>(null)
-const modalRef = ref<HTMLDivElement | null>(null)
 const modalRefDecision = ref<HTMLDivElement | null>(null)
 const isLoading = ref(false)
 const itemsPerPage = 10
@@ -489,14 +393,6 @@ interface DemandePrestation {
   montant?: number
   observation?: string
 }
-
-const form = reactive<DemandePrestation>({
-  id: 0,
-  type_prestation_id: '',
-  fichier: '',
-  statut: 0,
-  montant: 0
-})
 
 const formEdit = reactive<DemandePrestation>({
   id: 0,
@@ -603,53 +499,9 @@ const prevPage = () => {
   if (currentPage.value > 1) currentPage.value--
 }
 
-const showModal = () => {
-  if (modalRef.value) {
-    form.type_prestation_id = ''
-    form.fichier = ''
-    previewfichier.value = null
-    $v.value.$reset()
-    const modalInstance = new Modal(modalRef.value)
-    modalInstance.show()
-  }
-}
-
-const closeModal = () => {
-  const modal = Modal.getInstance(modalRef.value)
-  if (modal) modal.hide()
-}
-
 const closeModalDecision = () => {
   const modal = Modal.getInstance(modalRefDecision.value)
   if (modal) modal.hide()
-}
-
-const removeImage = () => {
-  previewfichier.value = null
-  form.fichier = ''
-}
-
-const AjouterFonctionLocal = async () => {
-  $v.value.$touch()
-  if (!$v.value.$invalid) {
-    try {
-      isLoading.value = true
-      const formData = new FormData()
-      formData.append('type_prestation_id', form.type_prestation_id)
-      formData.append('statut', '1')
-      if (form.fichier && form.fichier instanceof File) {
-        formData.append('fichier', form.fichier)
-      }
-      await demandePrestationStore.AjouterDemandePrestation(formData)
-      isLoading.value = false
-      closeModal()
-      toast.success("Demande ajoutée avec succès")
-    } catch (error) {
-      console.error("Echec d'enregistrement:", error)
-      isLoading.value = false
-      toast.error("Erreur lors de l'ajout")
-    }
-  }
 }
 
 const prestationDecision = async () => {
@@ -694,57 +546,9 @@ const showEditModalDecision = (id: number) => {
   }
 }
 
-const onFileChange = (event: Event) => {
-  const target = event.target as HTMLInputElement
-  const file = target.files?.[0]
-  if (!file) return
-
-  const validFileTypes = ['image/png', 'image/jpeg', 'image/jpg', 'application/pdf']
-  const maxSizeInMB = 5
-  const maxSizeInBytes = maxSizeInMB * 1024 * 1024
-
-  if (!validFileTypes.includes(file.type)) {
-    toast.error("Type de fichier non pris en charge")
-    return
-  }
-
-  if (file.size > maxSizeInBytes) {
-    toast.error(`Le fichier ne doit pas dépasser ${maxSizeInMB} Mo`)
-    return
-  }
-
-  if (previewfichier.value) URL.revokeObjectURL(previewfichier.value)
-  previewfichier.value = URL.createObjectURL(file)
-  form.fichier = file
-}
-
-const handleDrop = (event: DragEvent) => {
-  const file = event.dataTransfer?.files[0]
-  if (file) {
-    const validFileTypes = ['image/png', 'image/jpeg', 'image/jpg', 'application/pdf']
-    if (!validFileTypes.includes(file.type)) {
-      toast.error("Type de fichier non pris en charge")
-      return
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("Le fichier ne doit pas dépasser 5 Mo")
-      return
-    }
-    if (previewfichier.value) URL.revokeObjectURL(previewfichier.value)
-    previewfichier.value = URL.createObjectURL(file)
-    form.fichier = file
-  }
-}
-
-const rules = {
-  type_prestation_id: { required },
-}
-const $v = useVuelidate(rules, form)
-
 onMounted(async () => {
   try {
     isLoading.value = true
-    await typePrestationStore.getTypePrestation()
     await demandePrestationStore.getDemandePrestation()
   } catch (error) {
     console.error('Erreur lors du chargement:', error)

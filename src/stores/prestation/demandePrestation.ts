@@ -4,10 +4,14 @@ import "vue3-toastify/dist/index.css";
 import apiUrl from "@/config/axios";
 // import { DemandePrestation} from '../../shared/interfaces/demandePrestation.interface'
 import { authHeader } from "@/config/authHeader";
+import { headersMultipart, messageErreurApi } from "@/config/apiForm";
 
 interface DemandePrestation {
   id: number;
   type_prestation_id: string;
+  user_id?: number;
+  matricule?: string;
+  observation?: string;
   libelle?: string;
   fichier: File|string;
   statut: number;
@@ -108,6 +112,40 @@ async modifierDemandePrestation(demandePrestation: FormData) {
             } catch (error) {
                 console.error("Erreur de suppression: ", error);
                 toast.error("Une erreur est survenue lors de la suppression");
+            }
+        },
+
+        // ---------- Demande de prestation (CRUD) : renvoient true si l'opération a réussi ----------
+
+        /** Création : POST /demande_prestation_store (multipart) */
+        async creerDemande(data: FormData): Promise<boolean> {
+            try {
+                await apiUrl.post(`/demande_prestation_store`, data, { headers: headersMultipart() });
+                await this.getDemandePrestation();
+                toast.success("Demande de prestation enregistrée avec succès.");
+                return true;
+            } catch (error: any) {
+                console.error("Erreur survenue", error);
+                toast.error(messageErreurApi(error, "Une erreur est survenue lors de l'enregistrement."));
+                return false;
+            }
+        },
+
+        /**
+         * Modification : POST /demande_prestation_update/{id} avec _method=PUT
+         * (Laravel ne lit pas les fichiers envoyés en PUT multipart).
+         */
+        async modifierDemande(id: number, data: FormData): Promise<boolean> {
+            try {
+                data.append('_method', 'PUT');
+                await apiUrl.post(`/demande_prestation_update/${id}`, data, { headers: headersMultipart() });
+                await this.getDemandePrestation();
+                toast.success("Demande de prestation modifiée avec succès.");
+                return true;
+            } catch (error: any) {
+                console.error("Erreur survenue", error);
+                toast.error(messageErreurApi(error, "Une erreur est survenue lors de la modification."));
+                return false;
             }
         },
     }

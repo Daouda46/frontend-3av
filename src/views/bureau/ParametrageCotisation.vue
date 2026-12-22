@@ -268,11 +268,11 @@
                 </div>
                 <div class="preview-row">
                   <span>Part exceptionnelle:</span>
-                  <span>{{ formatageMontant(form.nbre_retraite * 5000 + form.nbre_deces * 5000) }} FCFA</span>
+                  <span>{{ formatageMontant(partExceptionnelle(form)) }} FCFA</span>
                 </div>
                 <div class="preview-row total">
                   <span>Total à prévoir:</span>
-                  <span>{{ formatageMontant(form.cotisation + (form.nbre_retraite + form.nbre_deces) * 5000) }} FCFA</span>
+                  <span>{{ formatageMontant(Number(form.cotisation) + partExceptionnelle(form)) }} FCFA</span>
                 </div>
               </div>
             </form>
@@ -319,7 +319,7 @@
                 <label class="form-label">
                   <i class="bi bi-calendar me-2"></i>Année
                 </label>
-                <select class="form-select" v-model="formData.annee_id">
+                <select class="form-select" v-model="formData.annee_id" @change="formData.trimestre_id = 0">
                   <option value="">Sélectionnez une année</option>
                   <option v-for="item in exerciceStore.getterExerciceBudgetaire" :key="item.id" :value="item.id">
                     {{ item.annee }}
@@ -392,11 +392,11 @@
                 </div>
                 <div class="preview-row">
                   <span>Part exceptionnelle:</span>
-                  <span>{{ formatageMontant(formData.nbre_retraite * 5000 + formData.nbre_deces * 5000) }} FCFA</span>
+                  <span>{{ formatageMontant(partExceptionnelle(formData)) }} FCFA</span>
                 </div>
                 <div class="preview-row total">
                   <span>Total:</span>
-                  <span>{{ formatageMontant(formData.cotisation + (formData.nbre_retraite + formData.nbre_deces) * 5000) }} FCFA</span>
+                  <span>{{ formatageMontant(Number(formData.cotisation) + partExceptionnelle(formData)) }} FCFA</span>
                 </div>
               </div>
             </form>
@@ -433,10 +433,14 @@ const modalRefEdit = ref<HTMLDivElement | null>(null)
 const isLoading = ref(false)
 const searchTerm = ref('')
 
+// Montant par retraité / décès, identique à celui fixé par l'API à la création
+const MONTANT_EXCEPTIONNEL = 2000
+
 const form = reactive({
   annee_id: 0,
   trimestre_id: 0,
   cotisation: 10000,
+  montant: MONTANT_EXCEPTIONNEL,
   nbre_deces: 0,
   nbre_retraite: 0,
 })
@@ -445,10 +449,15 @@ const formData = reactive({
   annee_id: 0,
   trimestre_id: 0,
   cotisation: 10000,
+  montant: MONTANT_EXCEPTIONNEL,
   nbre_deces: 0,
   nbre_retraite: 0,
   id: 0,
 })
+
+// Même calcul que la colonne « Total » du tableau
+const partExceptionnelle = (f: { nbre_retraite: number; nbre_deces: number; montant: number }) =>
+  (Number(f.nbre_retraite) + Number(f.nbre_deces)) * Number(f.montant)
 
 const cotisationExceptionnelle = computed(() => {
   return cotisationStore.getterCotisation
@@ -561,9 +570,20 @@ const showEditModal = (id: number) => {
   const d_data = cotisationStore.getterCotisation.find((item) => item.id === id)
 
   if (d_data) {
-    formData.annee_id = d_data.annee_id
-    formData.trimestre_id = d_data.trimestre_id
+    // L'API ne renvoie que les libellés (« 2026 », « 4e Trimestre 2026 ») :
+    // on retrouve les identifiants attendus par les listes déroulantes
+    const exercice = exerciceStore.getterExerciceBudgetaire.find(
+      (e) => String(e.annee) === String(d_data.annee)
+    )
+    const trimestre = trimestreStore.getterTrimestre.find(
+      (t) =>
+        String(t.annee) === String(d_data.annee) &&
+        `${t.trimestre} ${t.annee}` === d_data.trimestre
+    )
+    formData.annee_id = d_data.annee_id ?? exercice?.id ?? 0
+    formData.trimestre_id = d_data.trimestre_id ?? trimestre?.id ?? 0
     formData.cotisation = d_data.cotisation
+    formData.montant = d_data.montant ?? MONTANT_EXCEPTIONNEL
     formData.nbre_deces = d_data.nbre_deces
     formData.nbre_retraite = d_data.nbre_retraite
     formData.id = d_data.id
@@ -864,9 +884,11 @@ onMounted(async () => {
 }
 
 .trimestre-badge {
+  white-space: nowrap;
   display: inline-block;
   padding: 4px 12px;
-  width: 140px;
+  min-width: 140px;
+  text-align: center;
   background: #8b5cf6;
   color: white;
   border-radius: 20px;

@@ -11,6 +11,8 @@ interface CotisationCredentiel {
   cotisation?: number
   encours?: number
   trimestre?: string
+  annee?: number | string
+  montant?: number
   trimestre_id: number
   annee_id: number
   nbre_retraite: number

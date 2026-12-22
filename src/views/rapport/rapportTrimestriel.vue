@@ -345,28 +345,34 @@ onMounted(async () => {
   word-wrap: break-word; /* pour que le texte long ne casse pas la table */
 }
 
+/* Mêmes couleurs que l'export Excel. #app + !important : nécessaires pour passer
+   devant la règle globale de main.css qui retire le fond des en-têtes. */
+#app .custom-table > thead > tr > th {
+  background-color: #00c0f0 !important;
+  border-bottom: 1px solid black !important;
+}
+
+#app .custom-table > thead > tr > th.header-3av {
+  background-color: #ff00ff !important;
+}
+
 .header-n {
-  background-color: #00c0f0;
   width: 5%; /* N° */
 }
 
 .header-matricule {
-  background-color: #00c0f0;
   width: 10%; /* Matricule */
 }
 
 .header-nom {
-  background-color: #00c0f0;
   width: 30%; /* Nom et Prénom */
 }
 
 .header-section {
-  background-color: #00c0f0;
   width: 10%; /* Section */
 }
 
 .header-3av {
-  background-color: #ff00ff;
   width: 10%; /* 3AV */
 }
 

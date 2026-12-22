@@ -325,16 +325,39 @@ a:hover {
   vertical-align: middle;
   margin-bottom: 0;
 }
-.table > thead > tr > th {
-  font-size: 0.72rem;
+/* En-têtes de tous les tableaux : sans fond, texte noir en majuscules.
+   Le préfixe #app garantit la priorité sur les styles propres aux vues
+   (anciens dégradés + texte blanc). */
+#app table > thead,
+#app table > thead > tr,
+#app table > thead > tr > th,
+#app table > thead > tr > td {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+#app table > thead > tr > th,
+#app table > thead > tr > td {
+  color: #000 !important;
+  text-transform: uppercase !important;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--c-muted);
+  letter-spacing: 0.04em;
   white-space: nowrap;
+  border-bottom: 2px solid var(--c-border) !important;
+}
+#app table > thead > tr > th * {
+  color: inherit !important;
 }
 .table > :not(caption) > * > * {
   padding: 0.85rem 1rem;
+}
+/* Bootstrap 5.3 peint un fond blanc sur chaque cellule : il masquait les
+   en-têtes/pieds colorés définis par les vues (texte blanc sur blanc).
+   Les cellules d'en-tête et de pied laissent donc voir le fond de leur parent. */
+.table > :is(thead, tfoot):not(.table-light, .table-dark, .table-primary, .table-secondary,
+    .table-success, .table-danger, .table-warning, .table-info) {
+  --bs-table-bg: transparent;
+  --bs-table-accent-bg: transparent;
 }
 .table-responsive {
   border-radius: var(--radius);

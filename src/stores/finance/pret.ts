@@ -4,6 +4,7 @@ import "vue3-toastify/dist/index.css";
 import apiUrl from "@/config/axios";
 // import { type Pret,type SuiviPret} from '../../shared/interfaces/pret.interface'
 import { authHeader } from "@/config/authHeader";
+import { headersMultipart, messageErreurApi } from "@/config/apiForm";
 
  interface Pret {
   id?: number;
@@ -216,6 +217,40 @@ export const usePret = defineStore("pret",{
             } catch (error) {
                 console.error("Erreur de suppression: ", error);
                 toast.error("Une erreur est survenue lors de la suppression");
+            }
+        },
+
+        // ---------- Demande de prêt (CRUD) : renvoient true si l'opération a réussi ----------
+
+        /** Création : POST /pret_store (multipart, le justificatif est optionnel) */
+        async creerDemandePret(data: FormData): Promise<boolean> {
+            try {
+                await apiUrl.post(`/pret_store`, data, { headers: headersMultipart() });
+                await this.getPret();
+                toast.success("Demande de prêt enregistrée avec succès.");
+                return true;
+            } catch (error: any) {
+                console.log("Erreur survenue", error);
+                toast.error(messageErreurApi(error, "Une erreur est survenue lors de l'enregistrement."));
+                return false;
+            }
+        },
+
+        /**
+         * Modification : POST /pret_update/{id} avec _method=PUT
+         * (Laravel ne lit pas les fichiers envoyés en PUT multipart).
+         */
+        async modifierDemandePret(id: number, data: FormData): Promise<boolean> {
+            try {
+                data.append('_method', 'PUT');
+                await apiUrl.post(`/pret_update/${id}`, data, { headers: headersMultipart() });
+                await this.getPret();
+                toast.success("Demande de prêt modifiée avec succès.");
+                return true;
+            } catch (error: any) {
+                console.log("Erreur survenue", error);
+                toast.error(messageErreurApi(error, "Une erreur est survenue lors de la modification."));
+                return false;
             }
         },
     }

@@ -36,6 +36,7 @@ export const menu: MenuSection[] = [
     label: 'Finance',
     icon: 'solar:wallet-money-bold-duotone',
     items: [
+      { name: 'PretDemande', label: 'Demandes de prêt', icon: 'solar:document-add-bold-duotone' },
       { name: 'Pret', label: 'Validation des prêts', icon: 'solar:hand-money-bold-duotone' },
       { name: 'Remboursement', label: 'Remboursements', icon: 'solar:card-recive-bold-duotone' },
     ],
@@ -45,7 +46,7 @@ export const menu: MenuSection[] = [
     label: 'Prestations',
     icon: 'solar:hand-heart-bold-duotone',
     items: [
-      { name: 'TypePrestation', label: 'Types de prestation', icon: 'solar:document-bold-duotone' },
+      { name: 'PrestationDemande', label: 'Demandes de prestation', icon: 'solar:document-add-bold-duotone' },
       { name: 'DemandePrestation', label: 'Valider les prestations', icon: 'solar:checklist-bold-duotone' },
     ],
   },
@@ -84,6 +85,7 @@ export const menu: MenuSection[] = [
       { name: 'Grade', label: 'Grades', icon: 'solar:star-bold-duotone' },
       { name: 'StructureControlle', label: 'Structures', icon: 'solar:structure-bold-duotone' },
       { name: 'Localite', label: 'Localités', icon: 'solar:map-point-bold-duotone' },
+      { name: 'TypePrestation', label: 'Types de prestation', icon: 'solar:document-bold-duotone' },
     ],
   },
 ]

@@ -718,7 +718,6 @@ onMounted(async () => {
   text-transform: uppercase;
   letter-spacing: 0.5px;
   border-bottom: none;
-  color: white;
   white-space: nowrap;
 }
 
@@ -831,6 +830,8 @@ onMounted(async () => {
 .table-footer td {
   color: white !important;
   padding: 15px;
+  background: transparent !important;
+  box-shadow: none !important;
 }
 
 /* Empty state */
