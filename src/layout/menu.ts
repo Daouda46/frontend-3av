@@ -85,6 +85,7 @@ export const menu: MenuSection[] = [
       { name: 'Grade', label: 'Grades', icon: 'solar:star-bold-duotone' },
       { name: 'StructureControlle', label: 'Structures', icon: 'solar:structure-bold-duotone' },
       { name: 'Localite', label: 'Localités', icon: 'solar:map-point-bold-duotone' },
+      { name: 'NumeroVert', label: 'Numéros verts', icon: 'solar:phone-calling-bold-duotone' },
       { name: 'TypePrestation', label: 'Types de prestation', icon: 'solar:document-bold-duotone' },
     ],
   },

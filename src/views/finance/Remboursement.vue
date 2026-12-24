@@ -167,7 +167,7 @@
                   <i class="bi bi-clock-fill me-1"></i> En cours
                 </span>
               </td>
-              <td class="text-center">
+              <td class="text-center text-nowrap">
                 <button 
                   title="Rembourser"
                   :disabled="soustraireMontants(item.montant_total, item.montant_rembourser) == 0"
@@ -176,6 +176,15 @@
                   :class="{ disabled: soustraireMontants(item.montant_total, item.montant_rembourser) == 0 }"
                 >
                   <i class="bi bi-cash"></i>
+                </button>
+                <button
+                  title="Supprimer le dernier remboursement"
+                  :disabled="!Number(item.nombre_remboursements)"
+                  @click="supprimerRemb(item)"
+                  class="btn-action danger ms-2"
+                  :class="{ disabled: !Number(item.nombre_remboursements) }"
+                >
+                  <i class="bi bi-trash"></i>
                 </button>
               </td>
             </tr>
@@ -424,6 +433,30 @@ function functionRembourser() {
       timer: 2000,
       showConfirmButton: false
     })
+  }
+}
+
+// Supprime uniquement le dernier remboursement du prêt (le prêt est conservé)
+const supprimerRemb = async (item: (typeof pretStore.getterRemboursement)[number]) => {
+  if (!item.pret_id) return
+  const nombre = Number(item.nombre_remboursements)
+  const res = await Swal.fire({
+    icon: 'warning',
+    title: 'Supprimer le dernier remboursement ?',
+    text: `${item.nom} ${item.prenom} : ${nombre} remboursement(s) enregistré(s), total ${formatageMontant(Number(item.montant_rembourser))} FCFA. Seul le dernier sera supprimé. Cette action est irréversible.`,
+    showCancelButton: true,
+    confirmButtonText: 'Oui, supprimer',
+    cancelButtonText: 'Annuler',
+    confirmButtonColor: '#f04438',
+    cancelButtonColor: '#64748b',
+    reverseButtons: true,
+  })
+  if (!res.isConfirmed) return
+  isLoading.value = true
+  try {
+    await pretStore.supprimerRemboursement(item.pret_id)
+  } finally {
+    isLoading.value = false
   }
 }
 
@@ -840,6 +873,11 @@ onMounted(async () => {
 .btn-action.success {
   background: linear-gradient(135deg, #10b981, #34d399);
   box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+}
+
+.btn-action.danger {
+  background: linear-gradient(135deg, #ef4444, #f87171);
+  box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3);
 }
 
 .btn-action:hover:not(.disabled) {

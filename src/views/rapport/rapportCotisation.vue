@@ -42,7 +42,7 @@
               <th rowspan="2" class="border border-black p-2 header-bg">SERVICE</th>
               <th rowspan="2" class="border border-black p-2 header-bg">CONTACT</th>
               <th colspan="5" class="border border-black p-2 header-bg">MONTANTS</th>
-              <th colspan="2" class="border border-black p-2 header-bg">COTISATIONS</th>
+              <th colspan="2" class="border border-black p-2 header-bg header-cotisation">COTISATIONS</th>
             </tr>
             <tr>
               <th class="border border-black p-2 header-bg">PRÊT</th>
@@ -50,8 +50,8 @@
               <th class="border border-black p-2 header-bg">INTÉRÊT</th>
               <th class="border border-black p-2 header-bg">REMBOURS.</th>
               <th class="border border-black p-2 header-bg">MONTANT <br> TRIMESTRE</th>
-              <th class="border border-black p-2 header-bg">MONTANT</th>
-              <th class="border border-black p-2 header-bg">TOTAL</th>
+              <th class="border border-black p-2 header-bg header-cotisation">MONTANT</th>
+              <th class="border border-black p-2 header-bg header-cotisation">TOTAL</th>
             </tr>
           </thead>
           <tbody>
@@ -99,7 +99,8 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
-import * as XLSX from "xlsx";
+import ExcelJS from "exceljs";
+import { saveAs } from "file-saver";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import Loader from '../../components/Loader.vue';
@@ -164,12 +165,72 @@ function calculInteret(m) {
 
 
 
-// Export Excel
-const exportExcel = () => {
-  const ws = XLSX.utils.json_to_sheet(filteredRows.value);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "Prets");
-  XLSX.writeFile(wb, "prets.xlsx");
+// Export Excel : mêmes colonnes et mêmes couleurs d'entête que le tableau affiché
+const nombreExcel = (val) => Number(val) || 0;
+
+const exportExcel = async () => {
+  const workbook = new ExcelJS.Workbook();
+  const sheet = workbook.addWorksheet("Prets");
+
+  const bordure = {
+    top: { style: "thin" },
+    bottom: { style: "thin" },
+    left: { style: "thin" },
+    right: { style: "thin" },
+  };
+
+  [5, 35, 15, 30, 18, 15, 15, 15, 15, 18, 15, 15].forEach((largeur, i) => {
+    sheet.getColumn(i + 1).width = largeur;
+  });
+
+  // Entête sur deux lignes
+  sheet.addRow(["N°", "NOM ET PRENOMS", "MATRICULE", "SERVICE", "CONTACT", "MONTANTS", "", "", "", "", "COTISATIONS", ""]);
+  sheet.addRow(["", "", "", "", "", "PRÊT", "A PRELEVÉ", "INTÉRÊT", "REMBOURS.", "MONTANT TRIMESTRE", "MONTANT", "TOTAL"]);
+  ["A1:A2", "B1:B2", "C1:C2", "D1:D2", "E1:E2", "F1:J1", "K1:L1"].forEach((plage) => sheet.mergeCells(plage));
+
+  for (let ligne = 1; ligne <= 2; ligne++) {
+    for (let col = 1; col <= 12; col++) {
+      const cell = sheet.getCell(ligne, col);
+      cell.fill = {
+        type: "pattern",
+        pattern: "solid",
+        fgColor: { argb: col >= 11 ? "FFFF00FF" : "FF00C0F0" }, // magenta pour les cotisations
+      };
+      cell.font = { bold: true, color: { argb: "FF000000" } };
+      cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
+      cell.border = bordure;
+    }
+  }
+  sheet.getRow(2).height = 32;
+
+  // Lignes de données
+  filteredRows.value.forEach((r, index) => {
+    const montantTrimestre = nombreExcel(r.montant_trimestre_encours_divise);
+    const cotisation = nombreExcel(r.cotisation_trimestre);
+    const ligne = sheet.addRow([
+      index + 1,
+      r.nom_prenom,
+      r.matricule,
+      r.libelle_service || "Non renseigné",
+      r.telephone,
+      nombreExcel(r.total_montant),
+      nombreExcel(r.montant_total_avec_interet),
+      calculInteret(r.total_montant),
+      nombreExcel(r.montant_rembourser),
+      montantTrimestre,
+      cotisation,
+      montantTrimestre + cotisation,
+    ]);
+    for (let col = 1; col <= 12; col++) {
+      const cell = ligne.getCell(col);
+      cell.alignment = { vertical: "middle", horizontal: "center" };
+      cell.border = bordure;
+      if (col >= 6) cell.numFmt = "#,##0";
+    }
+  });
+
+  const buffer = await workbook.xlsx.writeBuffer();
+  saveAs(new Blob([buffer]), "prets.xlsx");
 };
 
 // Export PDF
@@ -205,7 +266,13 @@ table th,
 table td {
   font-size: 12px;
 }
-.header-bg {
-  background-color: #b7dee8;
+/* Mêmes couleurs que rapportTrimestriel. #app + !important : nécessaires pour passer
+   devant la règle globale de main.css qui retire le fond des en-têtes. */
+#app table > thead > tr > th.header-bg {
+  background-color: #00c0f0 !important;
+  border-bottom: 1px solid black !important;
+}
+#app table > thead > tr > th.header-cotisation {
+  background-color: #ff00ff !important;
 }
 </style>

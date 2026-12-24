@@ -11,6 +11,7 @@ const parametrageRoute: RouteRecordRaw[] = [
   { path: '/Imagerie', name: 'Imagerie', component: () => import('../../views/parametrage/Imagerie.vue') },
   { path: '/Grade', name: 'Grade', component: () => import('../../views/parametrage/Grade.vue') },
   { path: '/Localite', name: 'Localite', component: () => import('../../views/parametrage/Localite.vue') },
+  { path: '/NumeroVert', name: 'NumeroVert', component: () => import('../../views/parametrage/NumeroVert.vue') },
   { path: '/Service', name: 'Service', component: () => import('../../views/parametrage/Service.vue') },
   { path: '/Role', name: 'Role', component: () => import('../../views/parametrage/Role.vue') },
   { path: '/Emploi', name: 'Emploi', component: () => import('../../views/parametrage/Emploi.vue') },

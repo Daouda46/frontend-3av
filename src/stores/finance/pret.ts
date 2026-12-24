@@ -51,6 +51,7 @@ mode_paiement?: string;
   trimestre?: number; 
   montant_total?: number; 
   montant_a_rembourser?: number; 
+  nombre_remboursements?: number;
   
 }
 export const usePret = defineStore("pret",{
@@ -121,6 +122,19 @@ export const usePret = defineStore("pret",{
                 //gestion des erreurs et de leur retour à l'utilisateur )
                 console.log("Erreur survenue", error);
                 toast.error("Une erreur est survenue lors de l'enregistrement.");
+            }
+        },
+        /** Supprime le dernier remboursement enregistré sur un prêt ; renvoie true si réussi */
+        async supprimerRemboursement (pretId: number): Promise<boolean> {
+            try {
+                await apiUrl.delete(`/remboursement_delete/${pretId}`, { headers: authHeader() });
+                await Promise.all([this.getPret(), this.getListeRemboursement()]);
+                toast.success("Remboursement supprimé avec succès.");
+                return true;
+            } catch (error: any) {
+                console.error("Erreur de suppression", error);
+                toast.error(messageErreurApi(error, "Une erreur est survenue lors de la suppression."));
+                return false;
             }
         },
         async AjouterPret (pret: Pret) {

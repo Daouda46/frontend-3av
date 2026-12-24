@@ -327,12 +327,14 @@
               </div>
               <div class="col-md-4">
                 <label class="form-label">Localité</label>
-                <select class="form-select" v-model="form.localite_id">
-                  <option :value="0">Sélectionnez une localité</option>
-                  <option v-for="item in localiteStore.getterLocalite" :key="item.id" :value="item.id">
-                    {{ item.libelle }}
-                  </option>
-                </select>
+                <model-list-select
+                  :list="localiteStore.getterLocalite"
+                  v-model="form.localite_id"
+                  option-value="id"
+                  option-text="libelle"
+                  placeholder="Sélectionnez une localité"
+                  class="form-select"
+                />
               </div>
 
               <!-- Photo -->
@@ -527,12 +529,14 @@
               </div>
               <div class="col-md-4">
                 <label class="form-label">Localité</label>
-                <select class="form-select" v-model="formEdit.localite_id">
-                  <option :value="0">Sélectionnez une localité</option>
-                  <option v-for="item in localiteStore.getterLocalite" :key="item.id" :value="item.id">
-                    {{ item.libelle }}
-                  </option>
-                </select>
+                <model-list-select
+                  :list="localiteStore.getterLocalite"
+                  v-model="formEdit.localite_id"
+                  option-value="id"
+                  option-text="libelle"
+                  placeholder="Sélectionnez une localité"
+                  class="form-select"
+                />
               </div>
             </form>
           </div>
